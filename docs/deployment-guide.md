@@ -45,7 +45,7 @@ cd zva-mcp-health-demo/server
 npm test
 ```
 
-Expected result: `36 passed, 0 failed`. The suite resets the demo state at the start; restart the server afterwards to remove the cases it created.
+Expected result: `41 passed, 0 failed`. The suite resets the demo state at the start; restart the server afterwards to remove the cases it created.
 
 Quick checks:
 

@@ -10,7 +10,7 @@ The agent, "Alex", answers members about their deductible, costs, claims and doc
 
 | Folder | Content |
 | --- | --- |
-| [`server/`](server/) | MCP server (Node.js), 12 tools, test suite (36 tests), demo data |
+| [`server/`](server/) | MCP server (Node.js), 12 tools, test suite (41 tests), demo data |
 | [`agent/agent-architect-prompt.md`](agent/agent-architect-prompt.md) | Agent Architect prompt that recreates the full voice agent |
 | [`agent/knowledge-base.md`](agent/knowledge-base.md) | Member knowledge base to attach to the agent (plans, copays, riders, 13 articles) |
 | [`docs/architecture.md`](docs/architecture.md) | How it works, what stays where, why it matters |
@@ -26,7 +26,7 @@ git clone https://github.com/nverley/zva-mcp-health-demo.git
 cd zva-mcp-health-demo/server
 npm install
 npm start          # http://localhost:3200
-npm test           # in a second terminal: 36 passed
+npm test           # in a second terminal: 41 passed
 ngrok http 3200    # public URL for Zoom Virtual Agent
 ```
 

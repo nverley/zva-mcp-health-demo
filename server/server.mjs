@@ -819,26 +819,42 @@ function buildMcpServer() {
   );
 
   // ── 5. estimate_cost ───────────────────────────────────────
+  // Flat parameters only (no array of objects): some agent platforms
+  // flatten nested arrays and send plain strings.
+  const amountParam = z.union([z.number(), z.string()]);
+  const toNumber = (v) => (v === undefined || v === null || v === "" ? null : Number(String(v).replace(/[$,\s]/g, "")));
+
   server.tool(
     "estimate_cost",
-    "Estimates what Sunvale Health would pay and what the member would owe for one or more services, using the member's plan, deductible and out-of-pocket balances, visit limits, riders and eligibility rules. Indicative only, creates nothing. Service codes: PREVENTIVE_VISIT, OFFICE_VISIT_PCP, OFFICE_VISIT_SPECIALIST, TELEHEALTH, URGENT_CARE, ER_VISIT, LAB_PANEL, MRI, HOSPITAL_STAY_DAY, SURGEON_FEE, PRIVATE_ROOM_UPGRADE, GENERIC_DRUG_30DAY, BRAND_DRUG_30DAY, CHIROPRACTIC_VISIT, MENTAL_HEALTH_THERAPY, EYE_EXAM, EYEGLASSES, CONTACT_LENSES, DENTAL_CLEANING, DENTAL_FILLING, DENTAL_CROWN, DENTAL_IMPLANT, ORTHODONTICS, HEARING_AID.",
+    "Estimates what Sunvale Health would pay and what the member would owe for a service, using the member's plan, deductible and out-of-pocket balances, visit limits, riders and eligibility rules. Indicative only, creates nothing. Give one service with service_code and billed_amount; for a quote with several services, add the others in additional_services. Service codes: PREVENTIVE_VISIT, OFFICE_VISIT_PCP, OFFICE_VISIT_SPECIALIST, TELEHEALTH, URGENT_CARE, ER_VISIT, LAB_PANEL, MRI, HOSPITAL_STAY_DAY, SURGEON_FEE, PRIVATE_ROOM_UPGRADE, GENERIC_DRUG_30DAY, BRAND_DRUG_30DAY, CHIROPRACTIC_VISIT, MENTAL_HEALTH_THERAPY, EYE_EXAM, EYEGLASSES, CONTACT_LENSES, DENTAL_CLEANING, DENTAL_FILLING, DENTAL_CROWN, DENTAL_IMPLANT, ORTHODONTICS, HEARING_AID.",
     {
       session_token: sessionParam,
       dependent_ref: dependentParam,
-      services: z.array(z.object({
-        service_code: z.string().describe("One of the service codes listed in the tool description"),
-        billed_amount: z.number().describe("Total amount quoted or billed for the line, in US dollars"),
-        quantity: z.number().optional().describe("Number of visits, days, nights or ears (default 1)"),
-        network: z.enum(["in_network", "out_of_network"]).optional().describe("Provider network status (default in_network)"),
-      })).min(1).describe("Services to estimate"),
+      service_code: z.string().optional().describe("Required. Code of the service to estimate, from the list in the tool description (example: EYEGLASSES)"),
+      billed_amount: amountParam.optional().describe("Required. Total amount quoted or billed for this service, in US dollars (example: 645)"),
+      quantity: amountParam.optional().describe("Number of visits, days, nights or ears (default 1)"),
+      network: z.enum(["in_network", "out_of_network"]).optional().describe("Provider network status (default in_network)"),
+      additional_services: z.string().optional().describe("Other services of the same quote, as CODE:amount separated by semicolons (example: DENTAL_CROWN:1200; DENTAL_IMPLANT:2800). Optional quantity as CODE:amount:quantity"),
     },
-    async ({ session_token, dependent_ref, services }) => {
-      log(C.blue, "TOOL", `estimate_cost(${services.length} line(s))`);
+    async ({ session_token, dependent_ref, service_code, billed_amount, quantity, network, additional_services }) => {
       const { member, error } = resolveSession(session_token);
       if (error) return error;
       const dep = resolveDependent(member, dependent_ref);
       if (!dep) return fail("DEPENDENT_NOT_FOUND", "This person is not covered under the plan.");
-      const est = estimateLines(member, dep.key, services);
+      if (!service_code) return fail("MISSING_PARAMETER", "Provide service_code (one code, as text) and billed_amount (a number) as separate flat parameters, not as a list.");
+      const lines = [{ service_code, billed_amount: toNumber(billed_amount), quantity: toNumber(quantity) || undefined, network }];
+      for (const chunk of (additional_services || "").split(/[;,\n]/).map((c) => c.trim()).filter(Boolean)) {
+        const [code, amount, qty] = chunk.split(":").map((x) => x.trim());
+        lines.push({ service_code: code, billed_amount: toNumber(amount), quantity: toNumber(qty) || undefined, network });
+      }
+      for (const l of lines) {
+        l.service_code = String(l.service_code || "").toUpperCase().replace(/[\s-]/g, "_");
+        if (!SERVICES[l.service_code]) return fail("UNKNOWN_SERVICE_CODE", `Unknown service code "${l.service_code}". Use one of the codes listed in the tool description.`);
+        if (l.billed_amount === null || Number.isNaN(l.billed_amount) || l.billed_amount < 0)
+          return fail("MISSING_AMOUNT", `Ask the member for the quoted or billed amount for ${SERVICES[l.service_code].label.toLowerCase()}.`);
+      }
+      log(C.blue, "TOOL", `estimate_cost(${lines.length} line(s))`);
+      const est = estimateLines(member, dep.key, lines);
       audit("estimate_cost", session_token, ["estimated_amounts", "rules_applied"]);
       return ok({
         dependent: publicDependent(dep.key, dep.d), ...est,

@@ -139,10 +139,14 @@ Instructions:
 - Cost of a service with an amount said out loud: use the tool estimate_cost (see below). If the caller says they uploaded a quote or an invoice, start the skill "Claims and documents" instead.
 
 # estimate_cost
-- services: 1 to 4 lines { service_code, billed_amount, quantity, network }.
-  - billed_amount: convert the spoken amount to a number ("one thousand two hundred fifty dollars" → 1250), then read it back.
-  - quantity: number of visits, days, nights or ears, only if greater than 1; billed_amount is then the line total.
+- Always ask for the quoted or billed amount before calling the tool. If the caller doesn't know it, offer to explain the benefit with get_benefits or ask_plan_assistant instead.
+- Parameters (all flat, never a list of objects):
+  - service_code: one code from the list below (example: EYEGLASSES).
+  - billed_amount: the amount as a number. Convert the spoken amount ("one thousand two hundred fifty dollars" → 1250), then read it back.
+  - quantity: number of visits, days, nights or ears, only if greater than 1; billed_amount is then the total.
   - network: "out_of_network" only if the caller says the provider is out of network; otherwise leave it empty.
+  - additional_services: only for a quote with several services, as text "CODE:amount; CODE:amount" (example: "DENTAL_IMPLANT:2800"). Maximum 3 additional services.
+- Errors: MISSING_AMOUNT → ask for the amount, then call again; UNKNOWN_SERVICE_CODE → pick the closest code from the list or say you can't estimate this service.
 - Everyday language → service_code:
   Doctor visits: checkup or physical → PREVENTIVE_VISIT; family doctor → OFFICE_VISIT_PCP; specialist → OFFICE_VISIT_SPECIALIST; video visit → TELEHEALTH; urgent care → URGENT_CARE; emergency room → ER_VISIT.
   Tests and hospital: blood test → LAB_PANEL; MRI → MRI; hospital stay per day → HOSPITAL_STAY_DAY; surgeon → SURGEON_FEE; private room → PRIVATE_ROOM_UPGRADE.
