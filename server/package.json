@@ -1,0 +1,21 @@
+{
+  "name": "zva-mcp-health-demo-server",
+  "version": "1.0.0",
+  "description": "Sunvale Health - demo MCP server for Zoom Virtual Agent (US health insurance, fictitious data)",
+  "main": "server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node test-tools.mjs"
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "zod": "^4.0.0"
+  }
+}
