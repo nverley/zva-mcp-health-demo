@@ -11,7 +11,7 @@ Before pasting, complete the prerequisites in [`docs/agent-setup-guide.md`](../d
 Create a complete health insurance voice agent in English with the characteristics below.
 
 Agent name:
-Sunvale Health – ZVA with MCP
+Sunvale Health ZVA MCP
 
 Channel:
 Voice agent
@@ -22,7 +22,7 @@ en-US
 Supported languages:
 en-US only
 
-Voice:
+Voice actor:
 Alex
 
 Greeting message:
@@ -33,7 +33,7 @@ No greeting buttons.
 Knowledge base:
 Use the attached file knowledge-base.md (Sunvale Health – Member knowledge base) as the agent's knowledge source.
 
-Then create the following agent guidance as the main behavioral instruction:
+Then create the following legacy guidance as the main behavioral instruction. It uses the variables #varName{global_custom.assurance.session_token} and #varName{global_custom.assurance.beneficiaires} exactly as written:
 
 # Skills
 #instructionName{Member verification}#instructionName{Benefits and costs}#instructionName{Claims and documents}#instructionName{Member services}#instructionName{Handoff and wrap-up}
@@ -237,6 +237,15 @@ Instructions:
 1. If #varName{global_custom.assurance.session_token} is not empty: use the tool end_session with session_token = #varName{global_custom.assurance.session_token}, then say voice_summary.
 2. Otherwise say: "Thank you for calling Sunvale Health. Goodbye."
 
+Configure the action Save_session_and_dependents to store:
+- session_token → global_custom.assurance.session_token
+- dependents → global_custom.assurance.beneficiaires
+
+Tool typing rules for references:
+- Keep the type UNKNOWN for these existing MCP tools: verify_member, verify_otp, end_session, get_benefits, estimate_cost, ask_plan_assistant, search_knowledge, list_claims, get_claim_status, analyze_document, submit_document, request_member_document
+- Use the type TRANSFER_TO_LIVE_AGENT for Transfer_to_live_agent
+- Use the type COLLECT_SAVE_RESPONSE for Save_session_and_dependents
+
 Also reference exactly these existing actions (do not rename them):
 - verify_member
 - verify_otp
@@ -265,3 +274,5 @@ Output constraints:
 - Always ask for explicit confirmation before sending, creating or submitting anything.
 - Always transfer to an advisor for the out-of-scope and sensitive topics listed above.
 - Keep tool names, parameter names and values exactly as written.
+- Keep every skill's parameter rules, service code mapping and error handling: do not summarize them.
+- Skills must not greet again: the greeting is already spoken.

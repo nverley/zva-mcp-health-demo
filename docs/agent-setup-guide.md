@@ -39,14 +39,14 @@ The variable names are kept from the original project so existing configurations
 
 ## Step 3 – Create `Save_session_and_dependents`
 
-Create an action of type **save response or value**, named exactly `Save_session_and_dependents`, that stores:
+Create an action of type **collect and save response** (`COLLECT_SAVE_RESPONSE`), named exactly `Save_session_and_dependents`, that stores:
 
 - the `session_token` field of the `verify_member` response into `global_custom.assurance.session_token`;
 - the `dependents` field of the `verify_member` response into `global_custom.assurance.beneficiaires`.
 
 ## Step 4 – Create `Transfer_to_live_agent`
 
-Create a live agent transfer action named exactly `Transfer_to_live_agent`, pointing to **one** Zoom Contact Center queue for the demo. If your tenant supports it, pass a short conversation summary as transfer context.
+Create a live agent transfer action (`TRANSFER_TO_LIVE_AGENT`) named exactly `Transfer_to_live_agent`, pointing to **one** Zoom Contact Center queue for the demo. If your tenant supports it, pass a short conversation summary as transfer context.
 
 ## Step 5 – Prepare the knowledge base
 
@@ -65,20 +65,22 @@ Expected result:
 
 | Setting | Value |
 | --- | --- |
-| Name | Sunvale Health – ZVA with MCP |
+| Name | Sunvale Health ZVA MCP |
 | Channel | Voice |
 | Language | en-US only |
-| Voice | Alex |
+| Voice actor | Alex |
 | Greeting | "Hello and thank you for calling Sunvale Health. I'm Alex…" |
 | Skills | Member verification, Benefits and costs, Claims and documents, Member services, Handoff and wrap-up |
 
 ## Step 7 – Check the result
 
-Agent Architect may simplify some details. Review each item:
+Agent Architect may simplify some details. When you regenerate a prompt from an existing agent, Agent Architect produces a short summary that keeps the names, variables and routing but drops parameter-level rules. Always rebuild from `agent/agent-architect-prompt.md`, not from a regenerated summary. Review each item:
 
 - [ ] `knowledge-base.md` is attached to the agent.
 - [ ] The greeting is identical to the prompt and there are no greeting buttons.
-- [ ] The guidance lists the five skills and refers to both variables.
+- [ ] The legacy guidance lists the five skills and refers to both variables.
+- [ ] The twelve MCP tools keep the type `UNKNOWN`; `Transfer_to_live_agent` is `TRANSFER_TO_LIVE_AGENT`; `Save_session_and_dependents` is `COLLECT_SAVE_RESPONSE`.
+- [ ] *Benefits and costs* still contains the `estimate_cost` rules: flat parameters (`service_code`, `billed_amount`, `additional_services`), the service code mapping and the `MISSING_AMOUNT` / `UNKNOWN_SERVICE_CODE` handling.
 - [ ] Each skill has exactly its tools attached:
 
 | Skill | Tools |
@@ -110,4 +112,5 @@ Run the short path first, then the full [demo scenarios](demo-scenarios.md):
 | `SESSION_INVALID` on every tool | The tool receives an empty token | Make sure the skills pass `global_custom.assurance.session_token` |
 | The agent reads codes or JSON aloud | Style rules lost by Agent Architect | Restore the "Voice style" section of the guidance |
 | `ACCOUNT_LOCKED` | Three failed verifications (often after tests) | `POST /demo/reset` on the server |
+| `estimate_cost` fails with `MISSING_PARAMETER` or `MISSING_AMOUNT` | The skill lost the `estimate_cost` rules (often after regenerating from a summary) | Restore the `# estimate_cost` section of *Benefits and costs* from the prompt file and refresh the MCP tool list |
 | A tool exists twice | Same tool attached to two skills or to the guidance | Keep each MCP tool in a single skill |
