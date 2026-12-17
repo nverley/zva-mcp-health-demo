@@ -11,7 +11,8 @@ The agent, "Alex", answers members about their deductible, costs, claims and doc
 | Folder | Content |
 | --- | --- |
 | [`server/`](server/) | MCP server (Node.js), 12 tools, test suite (36 tests), demo data |
-| [`agent/`](agent/agent-architect-prompt.md) | Agent Architect prompt that recreates the full voice agent |
+| [`agent/agent-architect-prompt.md`](agent/agent-architect-prompt.md) | Agent Architect prompt that recreates the full voice agent |
+| [`agent/knowledge-base.md`](agent/knowledge-base.md) | Member knowledge base to attach to the agent (plans, copays, riders, 13 articles) |
 | [`docs/architecture.md`](docs/architecture.md) | How it works, what stays where, why it matters |
 | [`docs/demo-scenarios.md`](docs/demo-scenarios.md) | Demo members, three scripted calls, four isolation tests |
 | [`docs/deployment-guide.md`](docs/deployment-guide.md) | Deploy the MCP server step by step |
@@ -29,7 +30,7 @@ npm test           # in a second terminal: 36 passed
 ngrok http 3200    # public URL for Zoom Virtual Agent
 ```
 
-Then follow the [agent setup guide](docs/agent-setup-guide.md): connect `https://<your-host>/mcp`, create two variables and two actions, and paste the [Agent Architect prompt](agent/agent-architect-prompt.md).
+Then follow the [agent setup guide](docs/agent-setup-guide.md): connect `https://<your-host>/mcp`, create two variables and two actions, attach the [knowledge base](agent/knowledge-base.md), and paste the [Agent Architect prompt](agent/agent-architect-prompt.md).
 
 ## How it works
 

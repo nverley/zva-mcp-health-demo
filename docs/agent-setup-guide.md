@@ -10,8 +10,9 @@ Step by step, from an empty tenant to a working voice agent. Menu names can vary
 | 2 | Two variables | Keep the session token and the dependents list during the call |
 | 3 | `Save_session_and_dependents` action | Stores tool results into the variables |
 | 4 | `Transfer_to_live_agent` action | Hands the call to a live advisor queue |
-| 5 | Agent, generated with Agent Architect | Settings, greeting, guidance and the five skills |
-| 6 | Checks and test call | Confirms everything is wired |
+| 5 | Knowledge base file | Lets the agent answer general questions natively |
+| 6 | Agent, generated with Agent Architect | Settings, greeting, guidance and the five skills |
+| 7 | Checks and test call | Confirms everything is wired |
 
 ## Step 1 – Connect the MCP server
 
@@ -47,11 +48,18 @@ Create an action of type **save response or value**, named exactly `Save_session
 
 Create a live agent transfer action named exactly `Transfer_to_live_agent`, pointing to **one** Zoom Contact Center queue for the demo. If your tenant supports it, pass a short conversation summary as transfer context.
 
-## Step 5 – Generate the agent with Agent Architect
+## Step 5 – Prepare the knowledge base
+
+Download [`agent/knowledge-base.md`](../agent/knowledge-base.md). It contains the plans, copays, riders and the 13 general articles (deductible, network, prior authorization, EOB, ID card, HSA…). It holds no personal data.
+
+The same articles are also served by the MCP tool `search_knowledge`. The agent uses the tool first, which demonstrates a knowledge base hosted on the insurer's side, and falls back to the uploaded file if the tool returns nothing.
+
+## Step 6 – Generate the agent with Agent Architect
 
 1. Open **Agent Architect** and start a new agent.
-2. Paste the full prompt from [`agent/agent-architect-prompt.md`](../agent/agent-architect-prompt.md) (everything below the line).
-3. Let Agent Architect create the agent, the guidance and the five skills.
+2. Attach `knowledge-base.md` as the knowledge source.
+3. Paste the full prompt from [`agent/agent-architect-prompt.md`](../agent/agent-architect-prompt.md) (everything below the line).
+4. Let Agent Architect create the agent, the guidance and the five skills.
 
 Expected result:
 
@@ -64,10 +72,11 @@ Expected result:
 | Greeting | "Hello and thank you for calling Sunvale Health. I'm Alex…" |
 | Skills | Member verification, Benefits and costs, Claims and documents, Member services, Handoff and wrap-up |
 
-## Step 6 – Check the result
+## Step 7 – Check the result
 
 Agent Architect may simplify some details. Review each item:
 
+- [ ] `knowledge-base.md` is attached to the agent.
 - [ ] The greeting is identical to the prompt and there are no greeting buttons.
 - [ ] The guidance lists the five skills and refers to both variables.
 - [ ] Each skill has exactly its tools attached:
@@ -84,7 +93,7 @@ Agent Architect may simplify some details. Review each item:
 - [ ] The linked skills (`#instructionName{…}`) are present where the prompt lists them.
 - [ ] No tool is attached to the guidance itself: tools live in skills only.
 
-## Step 7 – Test call
+## Step 8 – Test call
 
 Run the short path first, then the full [demo scenarios](demo-scenarios.md):
 
